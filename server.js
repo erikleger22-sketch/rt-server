@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 
@@ -7,10 +7,11 @@ app.get('/', (req, res) => res.send('Real Tournament : serveur en ligne'));
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
+require('./rt-modes')(io);
 
 const PING_INTERVAL_MS = 60000;
 const GAME_DURATION_MS = 15 * 60 * 1000;
-const CAPTURE_DISTANCE_METERS = 25; // Portée de capture
+const CAPTURE_DISTANCE_METERS = 25; // PortÃ©e de capture
 
 const rooms = Object.create(null);
 
@@ -38,7 +39,7 @@ function getRoom(code) {
       gameStartTime: null,
       winner: null,
       zoneCenter: null,
-      zoneRadius: 300, // La zone commence à 300m
+      zoneRadius: 300, // La zone commence Ã  300m
     };
 
     rooms[code].radarTimer = setInterval(() => {
@@ -88,7 +89,7 @@ function checkWinCondition(code) {
     room.gameStatus = 'finished';
     room.winner = 'HUNTERS';
     io.to(code).emit('game_state', gameState(room));
-    io.to(code).emit('announcement', '🏆 VICTOIRE DES CHASSEURS ! Tous les fugitifs ont été capturés.');
+    io.to(code).emit('announcement', 'ðŸ† VICTOIRE DES CHASSEURS ! Tous les fugitifs ont Ã©tÃ© capturÃ©s.');
   }
 }
 
@@ -138,19 +139,19 @@ io.on('connection', (socket) => {
 
     io.to(code).emit('players', publicPlayers(room));
     io.to(code).emit('game_state', gameState(room));
-    io.to(code).emit('announcement', '⚡ LA TRAQUE COMMENCE !');
+    io.to(code).emit('announcement', 'âš¡ LA TRAQUE COMMENCE !');
 
-    // Réduction de la zone
+    // RÃ©duction de la zone
     room.shrinkTimer1 = setTimeout(() => {
       room.zoneRadius = 150;
       io.to(code).emit('game_state', gameState(room));
-      io.to(code).emit('announcement', '⚠️ LA ZONE SE RÉDUIT À 150M !');
+      io.to(code).emit('announcement', 'âš ï¸ LA ZONE SE RÃ‰DUIT Ã€ 150M !');
     }, 5 * 60 * 1000);
 
     room.shrinkTimer2 = setTimeout(() => {
       room.zoneRadius = 75;
       io.to(code).emit('game_state', gameState(room));
-      io.to(code).emit('announcement', '🚨 ZONE FINALE : 75M !');
+      io.to(code).emit('announcement', 'ðŸš¨ ZONE FINALE : 75M !');
     }, 10 * 60 * 1000);
 
     room.gameTimer = setTimeout(() => {
@@ -158,7 +159,7 @@ io.on('connection', (socket) => {
       room.gameStatus = 'finished';
       room.winner = 'RUNNERS';
       io.to(code).emit('game_state', gameState(room));
-      io.to(code).emit('announcement', '🏆 TEMPS ÉCOULÉ ! VICTOIRE DES FUGITIFS !');
+      io.to(code).emit('announcement', 'ðŸ† TEMPS Ã‰COULÃ‰ ! VICTOIRE DES FUGITIFS !');
     }, GAME_DURATION_MS);
   });
 
@@ -203,11 +204,11 @@ io.on('connection', (socket) => {
       capturedRunner.runner.captured = true;
       capturedRunner.runner.capturedAt = Date.now();
       io.to(code).emit('players', publicPlayers(room));
-      io.to(code).emit('announcement', `🚨 ${hunter.name} a CAPTURÉ ${capturedRunner.runner.name} !`);
-      socket.emit('capture_result', { success: true, message: `Cible ${capturedRunner.runner.name} capturée !` });
+      io.to(code).emit('announcement', `ðŸš¨ ${hunter.name} a CAPTURÃ‰ ${capturedRunner.runner.name} !`);
+      socket.emit('capture_result', { success: true, message: `Cible ${capturedRunner.runner.name} capturÃ©e !` });
       checkWinCondition(code);
     } else {
-      socket.emit('capture_result', { success: false, message: 'Échec : aucun fugitif à portée (25m).' });
+      socket.emit('capture_result', { success: false, message: 'Ã‰chec : aucun fugitif Ã  portÃ©e (25m).' });
     }
   });
 
@@ -231,4 +232,4 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Serveur Real Tournament en écoute sur le port ${PORT}`));
+server.listen(PORT, () => console.log(`Serveur Real Tournament en Ã©coute sur le port ${PORT}`));
