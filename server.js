@@ -5,6 +5,10 @@ const { Server } = require('socket.io');
 const app = express();
 app.get('/', (req, res) => res.send('Real Tournament : serveur en ligne'));
 
+const { mountLeague } = require('./rt-league');
+app.use(express.json());
+mountLeague(app);
+
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 require('./rt-modes')(io);
